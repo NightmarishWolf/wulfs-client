@@ -53,7 +53,7 @@ This downloads the official `Mindustry.jar` for the game build in `GAME_BUILD`, 
 
    `./check-versions.sh` checks that they agree.
 2. Add a `## <version>` section to `CHANGELOG.md`. It becomes the release notes, which the installer shows.
-3. Push a tag such as `v0.6.0`. GitHub Actions builds everything and publishes a release with two files:
+3. Push to main (or push a tag such as `v0.6.0`). When that version has no release yet, GitHub Actions builds everything and publishes a release with two files:
    - `wulfs-client-installer.jar`
    - `wulfs-client-overlay-<version>-<game build>.zip`, which the installer downloads to update
 
