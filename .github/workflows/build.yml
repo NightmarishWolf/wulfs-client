@@ -1,0 +1,54 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Check versions
+        run: ./check-versions.sh ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
+
+      - name: Build
+        run: ./build.sh
+
+      - name: Name release files
+        id: files
+        run: |
+          VERSION=$(grep -o 'version: "[^"]*"' mod.hjson | cut -d'"' -f2)
+          BUILD=$(cat GAME_BUILD)
+          mkdir -p dist
+          # the installer is the only .jar: the in-game mod browser installs the first .jar of a release
+          cp installer/out/wulfs-client-installer-$VERSION.jar dist/wulfs-client-installer.jar
+          cp client/out/wulfs-client-overlay.jar dist/wulfs-client-overlay-$VERSION-$BUILD.zip
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wulfs-client-${{ steps.files.outputs.version }}
+          path: dist/
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=${{ steps.files.outputs.version }}
+          # this version's section of CHANGELOG.md becomes the release notes (the installer shows them)
+          awk -v v="## $VERSION" '$0==v{on=1;next} /^## /{on=0} on' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" --title "Wülfs Client $VERSION" --notes-file notes.md \
+            dist/wulfs-client-installer.jar dist/wulfs-client-overlay-*.zip

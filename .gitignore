@@ -1,0 +1,7 @@
+build/
+out/
+*.class
+Mindustry.jar
+.idea/
+*.iml
+.DS_Store
