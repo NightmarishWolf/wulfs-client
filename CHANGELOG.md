@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+- Installing or updating on Windows no longer opens a console window. Closing that window used to close the game too.
+- The game now starts again the same way as a double click, from its own folder.
+
 ## 0.6.0
 - The installer now looks for new client versions on GitHub when the game starts and offers to update. Turn it off, or check by hand, in Settings > Wülfs Client Installer.
 - The install window also lists versions found online.

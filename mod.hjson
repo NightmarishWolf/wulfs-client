@@ -2,7 +2,7 @@ name: "wulfs-client-installer"
 displayName: "Wülfs Client Installer"
 author: "NightmarishWolf"
 description: "Installs Wülfs Client, a modified Mindustry build with player and modder tools, into your game. PC only. It backs up your game first and can put vanilla back at any time."
-version: "0.6.0"
+version: "0.6.1"
 main: "wulfsinstaller.WulfsInstaller"
 minGameVersion: 160
 hidden: true

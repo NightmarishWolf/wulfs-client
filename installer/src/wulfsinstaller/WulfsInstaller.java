@@ -29,7 +29,7 @@ import static mindustry.Vars.*;
 public class WulfsInstaller extends Mod{
     /** Client versions bundled in this installer: version, game build it was made for, overlay file inside this jar. */
     public static final String[][] bundled = {
-        {"0.6.0", "160.8", "wulfs-client/overlay-0.6.0.jar", "0.6.0: the installer now finds new client versions on GitHub and updates by itself. 0.5.3: dock in rows, folds properly, cog to pick its buttons. 0.5.2: installer fix for the standalone Windows build. 0.5.1: theme colour squares fixed. Stage 5: themes, reorganised settings with many new options, markers, signed chat, player list, mod checker, profiler, clip recorder. Plus everything from 0.4.0."}
+        {"0.6.1", "160.8", "wulfs-client/overlay-0.6.1.jar", "0.6.1: no more console window when installing or updating on Windows. 0.6.0: the installer now finds new client versions on GitHub and updates by itself. 0.5.3: dock in rows, folds properly, cog to pick its buttons. 0.5.2: installer fix for the standalone Windows build. 0.5.1: theme colour squares fixed. Stage 5: themes, reorganised settings with many new options, markers, signed chat, player list, mod checker, profiler, clip recorder. Plus everything from 0.4.0."}
     };
     public static final String backupSuffix = ".vanilla-backup", newSuffix = ".wulfs-new";
     /** Where client releases are published. Each release carries one overlay per game build: wulfs-client-overlay-<version>-<build>.zip
@@ -318,6 +318,14 @@ public class WulfsInstaller extends Mod{
         }
     }
 
+    /** Script Host reads UTF-16 with a byte order mark, so paths with any letters in them survive. */
+    static void writeVbs(File file, String text) throws IOException{
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        out.write(0xFF); out.write(0xFE);
+        out.write(text.getBytes(java.nio.charset.StandardCharsets.UTF_16LE));
+        Files.write(file.toPath(), out.toByteArray());
+    }
+
     /** Starts the helper that waits for this game to close, then moves {@code from} over {@code to}. */
     static void scheduleSwap(File from, File to, String what) throws IOException{
         File dir = dataDirectory.child("wulfs-installer").file();
@@ -332,6 +340,14 @@ public class WulfsInstaller extends Mod{
             //start the game again afterwards with whatever launched it (Mindustry.exe, or java)
             String relaunch = ProcessHandle.current().info().command().orElse("");
             boolean exe = relaunch.toLowerCase().endsWith("mindustry.exe");
+            //start the game again from Windows Script Host, like a double click: in its own folder and not attached to any console
+            File relaunchVbs = new File(dir, "relaunch.vbs");
+            if(exe){
+                String q = relaunch.replace("\"", "\"\"");
+                writeVbs(relaunchVbs, ("Set sh = CreateObject(\"WScript.Shell\")\r\n"
+                    + "sh.CurrentDirectory = \"" + new File(relaunch).getParent().replace("\"", "\"\"") + "\"\r\n"
+                    + "sh.Run \"\"\"" + q + "\"\"\", 1, False\r\n"));
+            }
             //no parentheses blocks: game folders like "Mindustry (1)" would break them
             String script = "@echo off\r\n"
                 + "echo %date% %time% start " + what + ": waiting for game " + pid + ">> \"" + log.getPath() + "\"\r\n"
@@ -352,13 +368,22 @@ public class WulfsInstaller extends Mod{
                 + "goto move\r\n"
                 + ":done\r\n"
                 + "echo %date% %time% done>> \"" + log.getPath() + "\"\r\n"
-                + (exe ? "cd /d \"" + new File(relaunch).getParent() + "\"\r\nstart \"\" \"" + relaunch + "\"\r\n" : "")
+                + (exe ? "wscript.exe //B //Nologo \"" + relaunchVbs.getPath() + "\"\r\n" : "")
                 + "goto end\r\n"
                 + ":fail\r\n"
                 + "echo %date% %time% gave up, the new file is still next to the game jar>> \"" + log.getPath() + "\"\r\n"
                 + ":end\r\n";
             Files.write(bat.toPath(), script.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            new ProcessBuilder("cmd.exe", "/c", "start", "\"wulfs-swap\"", "/min", bat.getPath()).start();
+            //Run the script with no window at all. A console window (even minimized) is easy to close, and the game it
+            //starts again would be tied to it, so closing the window would close the game too.
+            File runVbs = new File(dir, "swap.vbs");
+            writeVbs(runVbs, "CreateObject(\"WScript.Shell\").Run \"\"\"" + bat.getPath() + "\"\"\", 0, False\r\n");
+            try{
+                new ProcessBuilder("wscript.exe", "//B", "//Nologo", runVbs.getPath()).start();
+            }catch(IOException noScriptHost){
+                //Windows Script Host turned off: fall back to a minimized console
+                new ProcessBuilder("cmd.exe", "/c", "start", "\"wulfs-swap\"", "/min", bat.getPath()).start();
+            }
             Log.info("[Wülfs Installer] swap script started (@): @ -> @", what, from, to);
             return;
         }
