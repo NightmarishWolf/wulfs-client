@@ -66,3 +66,13 @@ jobs:
           awk -v v="## $VERSION" '$0==v{on=1;next} /^## /{on=0} on' CHANGELOG.md > notes.md
           gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Wülfs Client $VERSION" --notes-file notes.md \
             dist/wulfs-client-installer.jar dist/wulfs-client-overlay-*.zip
+
+      - name: Test build (draft release, only people with access to the repo see it)
+        if: github.event_name == 'push' && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NAME="test-${GITHUB_REF_NAME//\//-}"
+          gh release delete "$NAME" --yes >/dev/null 2>&1 || true
+          gh release create "$NAME" --draft --target "$GITHUB_SHA" --title "Test build $NAME (${GITHUB_SHA::7})" --notes "Test build, not a release." \
+            dist/wulfs-client-installer.jar
