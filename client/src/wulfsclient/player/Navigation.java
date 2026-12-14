@@ -38,7 +38,7 @@ public class Navigation extends WcModule{
     public void load(){
         WulfsClient.action("navigate", Icon.distribution, WcKeys.navigate, () -> {
             if(active()){ stop(); return; }
-            Vec2 m = Core.input.mouseWorld();
+            Vec2 m = wulfsclient.core.WcCursor.world();
             go(new Vec2(m), 1.5f, WulfsClient.bundle("nav.cursor"));
         });
         WulfsClient.lateUpdate.add(Navigation::update);

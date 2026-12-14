@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+- Android: the mod now runs the client by itself on phones, no game swap needed. Tools that used the mouse use the last spot you tapped on the map, so tap the map first and then the tool (inspector, tile history, markers, go to).
+- PC: you can also run the client as a plain mod without changing the game (Settings > Wülfs Client Installer > Run as a mod, or the button in the install window). Handy for trying it out; the full install is still the way to get everything.
+- On phones the dock sits right under the wave panel on any screen size.
+- Chat commands starting with ! and signed chat now also work when you host the game yourself in mod mode.
+
 ## 0.6.2
 - Auto boost no longer rubberbands you on servers. The client used to decide to boost after it had already told the server you weren't boosting, so the server walked your mech into walls and snapped you back. Instant turn had the same timing and is fixed too.
 

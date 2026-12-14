@@ -86,7 +86,7 @@ public class TileHistory extends WcModule{
     }
 
     static @Nullable Tile hovered(){
-        Tile t = world.tileWorld(Core.input.mouseWorldX(), Core.input.mouseWorldY());
+        Tile t = world.tileWorld(wulfsclient.core.WcCursor.x(), wulfsclient.core.WcCursor.y());
         if(t == null) return null;
         if(t.build != null) return t.build.tile;
         return log.containsKey(t.pos()) ? t : null;

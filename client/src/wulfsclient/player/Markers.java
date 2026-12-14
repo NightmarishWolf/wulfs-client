@@ -36,10 +36,10 @@ public class Markers extends WcModule{
     public void load(){
         WulfsClient.action("marker", Icon.mapSmall, WcKeys.marker, () -> {
             if(!state.isGame()) return;
-            add(Core.input.mouseWorldX() / tilesize, Core.input.mouseWorldY() / tilesize, "", player.color, true);
+            add(wulfsclient.core.WcCursor.x() / tilesize, wulfsclient.core.WcCursor.y() / tilesize, "", player.color, true);
         });
         WulfsClient.command("mark", "[text]", WulfsClient.bundle("cmd.mark"), a -> {
-            int x = Math.round(Core.input.mouseWorldX() / tilesize), y = Math.round(Core.input.mouseWorldY() / tilesize);
+            int x = Math.round(wulfsclient.core.WcCursor.x() / tilesize), y = Math.round(wulfsclient.core.WcCursor.y() / tilesize);
             String text = String.join(" ", a);
             add(x, y, text, player.color, true);
             if(net.active()) Call.sendChatMessage("(" + x + ", " + y + ")" + (text.isEmpty() ? "" : " " + text));

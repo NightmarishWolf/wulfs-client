@@ -66,7 +66,7 @@ public class Sandbox extends WcModule{
             if(t == null){ WulfsClient.say("[scarlet]?" + args[0]); return; }
             int n = args.length > 1 ? Strings.parseInt(args[1], 1) : 1;
             Team tm = args.length > 2 ? Structs.find(Team.all, x -> x.name.equalsIgnoreCase(args[2])) : team;
-            spawn(t, tm == null ? team : tm, Math.min(n, 100), Core.input.mouseWorldX(), Core.input.mouseWorldY());
+            spawn(t, tm == null ? team : tm, Math.min(n, 100), wulfsclient.core.WcCursor.x(), wulfsclient.core.WcCursor.y());
         });
         WulfsClient.command("wave", "[number]", WulfsClient.bundle("cmd.wave"), args -> {
             if(!allowed()){ WulfsClient.say("[scarlet]" + WulfsClient.bundle("sandbox.single")); return; }
@@ -177,7 +177,7 @@ public class Sandbox extends WcModule{
             return;
         }
         if(spawnMode && Core.input.keyTap(KeyCode.mouseLeft) && !Core.scene.hasMouse()){
-            spawn(unitType, team, count, Core.input.mouseWorldX(), Core.input.mouseWorldY());
+            spawn(unitType, team, count, wulfsclient.core.WcCursor.x(), wulfsclient.core.WcCursor.y());
         }
         if(spawnMode && Core.input.keyTap(KeyCode.mouseRight)) spawnMode = false;
         if(invincible && player.unit() != null && (godTimer -= Time.delta) <= 0f){

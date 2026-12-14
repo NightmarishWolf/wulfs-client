@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
     tags: ['v*']
   pull_request:
 
@@ -23,8 +23,20 @@ jobs:
       - name: Check versions
         run: ./check-versions.sh ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
 
+      - name: Find Android tools
+        run: |
+          # the runner image ships the Android SDK; d8 turns the mod's classes into classes.dex so phones can load it
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          PLATFORM=$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -1)
+          echo "D8=$BT/d8" >> "$GITHUB_ENV"
+          echo "ANDROID_JAR=$PLATFORM/android.jar" >> "$GITHUB_ENV"
+          echo "using $BT and $PLATFORM"
+
       - name: Build
         run: ./build.sh
+
+      - name: Check the mod has classes.dex
+        run: unzip -l installer/out/*.jar | grep -q ' classes.dex$'
 
       - name: Name release files
         id: files

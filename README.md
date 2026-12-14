@@ -1,18 +1,23 @@
 # Wülfs Client
 
-A modified Mindustry build with tools for players and mod makers. PC only.
+A modified Mindustry build with tools for players and mod makers. On PC it is installed into the game; on Android (and on PC if you prefer) it runs as a plain mod.
 
 This repository holds both parts:
 - **The installer** (`mod.hjson`, `installer/`): a small mod that puts the client into your game. This is what the in-game mod browser installs.
 - **The client** (`client/`): the client's own code, plus three game classes with small hooks.
 
 ## Install
-1. Install **Wülfs Client Installer** from the in-game mod browser. You can also download `wulfs-client-installer.jar` from [Releases](../../releases) and put it in your mods folder.
+1. Install **Wülfs Client** from the in-game mod browser. You can also download `wulfs-client-installer.jar` from [Releases](../../releases) and put it in your mods folder.
 2. Start the game and press **Install**. The game closes, swaps in the client, and starts again by itself.
 
 Before it changes anything, the installer keeps a copy of your original game next to it. To go back to vanilla, use **Settings > Wülfs Client Installer > Restore the vanilla game**.
 
 Each client version is made for one exact game version (see `GAME_BUILD`). The installer only offers versions that match your game.
+
+### Android, or PC without changing the game
+On phones there's nothing to install: once the mod is enabled, the client runs straight from it after a restart. Tools that used the mouse use the last spot you tapped on the map, so tap the map first and then the tool.
+
+On PC you can do the same with **Run as a mod** (in the install window or in **Settings > Wülfs Client Installer**). The tools are the same; it's an easy way to try the client out.
 
 ### Updates
 When the game starts, the installer checks this repository's releases for a newer client and asks before updating. You can turn this off, or check by hand, in **Settings > Wülfs Client Installer**.

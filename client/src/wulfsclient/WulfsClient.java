@@ -19,8 +19,10 @@ import static mindustry.Vars.*;
 
 /** Wülfs Client entry point. Added to the game's modules by the patched ClientLauncher. */
 public class WulfsClient implements ApplicationListener{
-    public static final String version = "0.6.2";
+    public static final String version = "0.7.0";
     public static WulfsClient instance;
+    /** True when the client runs from the mod (Android, or an unswapped PC game) instead of from the modified game files. */
+    public static boolean modMode;
 
     public static final Seq<WcModule> modules = new Seq<>();
     public static final Seq<WcAction> actions = new Seq<>();
@@ -64,6 +66,8 @@ public class WulfsClient implements ApplicationListener{
         loaded = true;
         try{
             loadBundle();
+            if(modMode) wulfsclient.core.ModHooks.install();
+            wulfsclient.core.WcCursor.init();
             WcPalette.load();
             WcThemes.fill(WcThemes.theme());
             WcStyle.load();

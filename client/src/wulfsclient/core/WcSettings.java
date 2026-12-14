@@ -22,7 +22,8 @@ public class WcSettings{
             header(t, "interface");
             t.checkPref("wc-dock", true);
             t.checkPref("wc-info-shown", true);
-            t.sliderPref("wc-info-offset", 105, 0, 600, 10, i -> i + "");
+            if(mindustry.Vars.mobile) t.sliderPref("wc-info-offset-mobile", 0, 0, 400, 10, i -> i + "");
+            else t.sliderPref("wc-info-offset", 105, 0, 600, 10, i -> i + "");
             t.checkPref("wc-core-rates", false);
             t.checkPref("wc-players-ids", true);
 

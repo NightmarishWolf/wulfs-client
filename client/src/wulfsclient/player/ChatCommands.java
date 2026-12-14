@@ -53,7 +53,7 @@ public class ChatCommands extends WcModule{
         command("history", "<x> <y>", bundle("cmd.history"), a -> {
             int x, y;
             if(a.length >= 2){ x = Strings.parseInt(a[0], -1); y = Strings.parseInt(a[1], -1); }
-            else{ Tile t = world.tileWorld(Core.input.mouseWorldX(), Core.input.mouseWorldY()); if(t == null) return; x = t.x; y = t.y; }
+            else{ Tile t = world.tileWorld(wulfsclient.core.WcCursor.x(), wulfsclient.core.WcCursor.y()); if(t == null) return; x = t.x; y = t.y; }
             var list = TileHistory.at(x, y);
             if(list == null || list.isEmpty()){ say("(" + x + ", " + y + ") " + bundle("history.none")); return; }
             StringBuilder sb = new StringBuilder("(" + x + ", " + y + ")");

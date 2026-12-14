@@ -87,7 +87,7 @@ public class DebugOverlays extends WcModule{
     }
 
     static @Nullable Tile hoverTile(){
-        return world.tileWorld(Core.input.mouseWorldX(), Core.input.mouseWorldY());
+        return world.tileWorld(wulfsclient.core.WcCursor.x(), wulfsclient.core.WcCursor.y());
     }
 
     static String tileText(){

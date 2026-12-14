@@ -67,7 +67,7 @@ public class Inspector extends WcModule{
 
     static @Nullable UnlockableContent underCursor(){
         if(!state.isGame()) return null;
-        float x = Core.input.mouseWorldX(), y = Core.input.mouseWorldY();
+        float x = wulfsclient.core.WcCursor.x(), y = wulfsclient.core.WcCursor.y();
         Unit u = mindustry.entities.Units.closestOverlap(null, x, y, 4f, e -> true);
         if(u != null) return u.type;
         Tile t = world.tileWorld(x, y);
@@ -485,7 +485,7 @@ public class Inspector extends WcModule{
 
     @SuppressWarnings("unchecked")
     static void writeTree(StringBuilder b, OrderedMap<String, Object> node, int depth){
-        String pad = "  ".repeat(depth);
+        StringBuilder padB = new StringBuilder(); for(int pi = 0; pi < depth; pi++) padB.append("  "); String pad = padB.toString();
         for(var e : node){
             if(e.value instanceof OrderedMap<?, ?> m){
                 b.append(pad).append(e.key).append(": {\n");

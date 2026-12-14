@@ -29,7 +29,7 @@ import static mindustry.Vars.*;
 public class WulfsInstaller extends Mod{
     /** Client versions bundled in this installer: version, game build it was made for, overlay file inside this jar. */
     public static final String[][] bundled = {
-        {"0.6.2", "160.8", "wulfs-client/overlay-0.6.2.jar", "0.6.2: auto boost no longer rubberbands you on servers. 0.6.1: no more console window when installing or updating on Windows. 0.6.0: the installer now finds new client versions on GitHub and updates by itself. 0.5.3: dock in rows, folds properly, cog to pick its buttons. 0.5.2: installer fix for the standalone Windows build. 0.5.1: theme colour squares fixed. Stage 5: themes, reorganised settings with many new options, markers, signed chat, player list, mod checker, profiler, clip recorder. Plus everything from 0.4.0."}
+        {"0.7.0", "160.8", "wulfs-client/overlay-0.7.0.jar", "0.7.0: runs on Android as a plain mod, and on PC as a mod if you pick it (no game swap). 0.6.2: auto boost no longer rubberbands you on servers. 0.6.1: no more console window when installing or updating on Windows. 0.6.0: the installer now finds new client versions on GitHub and updates by itself. 0.5.3: dock in rows, folds properly, cog to pick its buttons. 0.5.2: installer fix for the standalone Windows build. 0.5.1: theme colour squares fixed. Stage 5: themes, reorganised settings with many new options, markers, signed chat, player list, mod checker, profiler, clip recorder. Plus everything from 0.4.0."}
     };
     public static final String backupSuffix = ".vanilla-backup", newSuffix = ".wulfs-new";
     /** Where client releases are published. Each release carries one overlay per game build: wulfs-client-overlay-<version>-<build>.zip
@@ -41,19 +41,41 @@ public class WulfsInstaller extends Mod{
     static boolean checking;
 
     public WulfsInstaller(){
+        //No modified game here (Android, or a PC game that wasn't swapped and was set to mod mode): run the client from this mod.
+        if(!headless && installedVersion() == null && (mobile || Core.settings.getBool("wci-mod-mode", false))){
+            startModMode();
+        }
         Events.on(ClientLoadEvent.class, e -> Core.app.post(this::start));
+    }
+
+    static boolean modModeRunning;
+
+    static void startModMode(){
+        try{
+            wulfsclient.WulfsClient.modMode = true;
+            wulfsclient.WulfsClient client = new wulfsclient.WulfsClient();
+            wulfsclient.WulfsClient.instance = client;
+            Core.app.addListener(client);
+            modModeRunning = true;
+        }catch(Throwable t){
+            Log.err("[Wülfs Installer] couldn't start Wülfs Client as a mod", t);
+        }
     }
 
     void start(){
         if(mobile){
-            Log.info("[Wülfs Installer] Wülfs Client is PC only.");
+            //phones can't swap the game, so the client always runs as a mod there
             return;
         }
         ui.settings.addCategory("Wülfs Client Installer", Icon.download, t -> {
             t.button("Open the installer", Icon.download, () -> new InstallDialog().show()).size(320f, 60f).pad(6f).row();
             t.button("Restore the vanilla game", Icon.undo, WulfsInstaller::confirmRestore).size(320f, 60f).pad(6f).disabled(b -> !backupFile().exists()).row();
             t.button("Check for updates now", Icon.refresh, () -> checkOnline(true)).size(320f, 60f).pad(6f).disabled(b -> checking).row();
-            t.check("Check for client updates when the game starts", Core.settings.getBool("wci-check-updates", true), v -> Core.settings.put("wci-check-updates", v)).left().pad(6f).row();
+            t.check("Run Wülfs Client as a mod (no game changes, restart needed)", Core.settings.getBool("wci-mod-mode", false), v -> {
+                Core.settings.put("wci-mod-mode", v);
+                ui.showInfo("Restart the game to " + (v ? "start" : "stop") + " Wülfs Client in mod mode.\n[lightgray]Mod mode has almost everything, but the full install is a little more seamless.");
+            }).left().pad(6f).row();
+                        t.check("Check for client updates when the game starts", Core.settings.getBool("wci-check-updates", true), v -> Core.settings.put("wci-check-updates", v)).left().pad(6f).row();
         });
 
         //a swap that never happened (for example the helper was stopped when the game closed)
@@ -75,6 +97,7 @@ public class WulfsInstaller extends Mod{
 
         String installed = installedVersion();
         if(installed == null){
+            if(modModeRunning) return;
             //vanilla game: offer the client once per game build, unless turned off
             if(!Core.settings.getBool("wci-dont-ask-" + gameBuild(), false)) new InstallDialog().show();
         }else if(newer(latest()[0], installed) && latest()[1].equals(gameBuild())){
@@ -445,7 +468,12 @@ public class WulfsInstaller extends Mod{
 
             buttons.defaults().size(220f, 60f);
             buttons.button("@back", Icon.left, this::hide);
-            buttons.button("Don't ask again", Icon.cancel, () -> {
+            buttons.button("Run as a mod", Icon.box, () -> {
+                Core.settings.put("wci-mod-mode", true);
+                hide();
+                ui.showInfo("Wülfs Client will run as a mod from the next start.\nNothing in your game is changed. Restart the game now.");
+            }).visible(() -> installed == null);
+                        buttons.button("Don't ask again", Icon.cancel, () -> {
                 Core.settings.put("wci-dont-ask-" + gameBuild(), true);
                 hide();
             });

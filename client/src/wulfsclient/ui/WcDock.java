@@ -53,7 +53,7 @@ public class WcDock{
             t.name = "wc-dock";
             t.top().left();
             t.visible(() -> ui.hudfrag.shown && state.isGame());
-            t.update(() -> t.marginTop(Core.settings.getInt("wc-info-offset", 105)));
+            t.update(() -> t.marginTop(topOffset()));
             t.table(col -> {
                 col.left();
                 buttons = new Table(panel);
@@ -195,5 +195,18 @@ public class WcDock{
             Core.settings.put("wc-dock-buttons", picked.toString(","));
             WcDock.this.rebuild();
         }
+    }
+
+    static final arc.math.geom.Vec2 tmpPos = new arc.math.geom.Vec2();
+
+    /** On phones the wave panel moves around with screen size, so sit right under it; the setting adds to that. */
+    static float topOffset(){
+        if(!mindustry.Vars.mobile) return Core.settings.getInt("wc-info-offset", 105);
+        int set = Core.settings.getInt("wc-info-offset-mobile", 0);
+        arc.scene.Element status = Core.scene.find("statustable");
+        if(status == null || !status.visible) return set;
+        status.localToStageCoordinates(tmpPos.set(0f, 0f));
+        float below = (Core.scene.getHeight() - tmpPos.y) / arc.scene.ui.layout.Scl.scl(1f);
+        return below + 4f + set;
     }
 }
