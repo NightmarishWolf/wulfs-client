@@ -19,7 +19,7 @@ import static mindustry.Vars.*;
 
 /** Wülfs Client entry point. Added to the game's modules by the patched ClientLauncher. */
 public class WulfsClient implements ApplicationListener{
-    public static final String version = "0.6.1";
+    public static final String version = "0.6.2";
     public static WulfsClient instance;
 
     public static final Seq<WcModule> modules = new Seq<>();

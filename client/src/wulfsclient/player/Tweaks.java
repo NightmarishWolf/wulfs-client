@@ -51,6 +51,40 @@ public class Tweaks extends WcModule{
 
         WulfsClient.lateUpdate.add(this::update);
 
+        //Movement tweaks must run after the game's input (which resets player.boosting from the boost key every frame)
+        //and before the network client sends this frame's state to the server. Run later and the server keeps seeing
+        //"not boosting" while the unit hovers here, so it walks the unit into walls and snaps it back: rubberbanding.
+        Core.app.post(() -> {
+            ApplicationListener movement = new ApplicationListener(){
+                @Override public void update(){
+                    try{ if(state.isGame()) updateMovement(); }catch(Throwable t){ arc.util.Log.err("[Wülfs Client] movement", t); }
+                }
+            };
+            //the game's systems are modules of the launcher, not app listeners: slot this in right before the network client
+            boolean placed = false;
+            for(ApplicationListener l : Core.app.getListeners()){
+                if(!(l instanceof ApplicationCore core)) continue;
+                try{
+                    java.lang.reflect.Field f = ApplicationCore.class.getDeclaredField("modules");
+                    f.setAccessible(true);
+                    ApplicationListener[] mods = (ApplicationListener[])f.get(core);
+                    for(int i = 0; i < mods.length; i++){
+                        if(mods[i] != netClient) continue;
+                        ApplicationListener[] next = new ApplicationListener[mods.length + 1];
+                        System.arraycopy(mods, 0, next, 0, i);
+                        next[i] = movement;
+                        System.arraycopy(mods, i, next, i + 1, mods.length - i);
+                        f.set(core, next);
+                        placed = true;
+                        break;
+                    }
+                }catch(Throwable t){
+                    arc.util.Log.err("[Wülfs Client] movement hook", t);
+                }
+            }
+            if(!placed) Core.app.addListener(movement);
+        });
+
         WulfsClient.rightPanel(() -> enabled() && state.isGame() && Core.settings.getBool("wc-core-rates", false) && player.team().core() != null, t -> t.table(panel, p -> {
             p.margin(6f);
             p.add("[wcaccent]" + WulfsClient.bundle("rates.title")).left().width(210f).wrap().row();
@@ -125,6 +159,9 @@ public class Tweaks extends WcModule{
             }
         }
 
+    }
+
+    void updateMovement(){
         Unit u = player.unit();
         if(u == null || u.dead() || player.dead()) return;
 

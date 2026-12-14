@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.2
+- Auto boost no longer rubberbands you on servers. The client used to decide to boost after it had already told the server you weren't boosting, so the server walked your mech into walls and snapped you back. Instant turn had the same timing and is fixed too.
+
 ## 0.6.1
 - Installing or updating on Windows no longer opens a console window. Closing that window used to close the game too.
 - The game now starts again the same way as a double click, from its own folder.
