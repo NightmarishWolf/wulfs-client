@@ -174,7 +174,10 @@ public class Tweaks extends WcModule{
 
         //instant turn
         if(Core.settings.getBool("wc-instant-turn", false)){
-            if(u.type.omniMovement || u.type.faceTarget){
+            //face the cursor only while shooting, like the game does; otherwise face where you're going,
+            //or units with a strafe penalty move slowly as if they were always shooting sideways
+            boolean aiming = u.type.faceTarget && (player.shooting || u.isShooting());
+            if(aiming){
                 u.rotation = u.angleTo(Core.input.mouseWorldX(), Core.input.mouseWorldY());
             }else if(u.vel.len2() > 0.01f){
                 u.rotation = u.vel.angle();

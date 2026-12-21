@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.1
+- Instant turn no longer slows you down. It used to keep units facing the cursor all the time, so units that move slower while shooting sideways were always slowed. Now they face the cursor only while shooting, and face where they move otherwise.
+
 ## 0.7.0
 - Android: the mod now runs the client by itself on phones, no game swap needed. Tools that used the mouse use the last spot you tapped on the map, so tap the map first and then the tool (inspector, tile history, markers, go to).
 - PC: you can also run the client as a plain mod without changing the game (Settings > Wülfs Client Installer > Run as a mod, or the button in the install window). Handy for trying it out; the full install is still the way to get everything.
