@@ -2,6 +2,8 @@
 
 ## 0.7.1
 - Instant turn no longer slows you down. It used to keep units facing the cursor all the time, so units that move slower while shooting sideways were always slowed. Now they face the cursor only while shooting, and face where they move otherwise.
+- Tile history: the hover card updates while you look at it (new entries and the "ago" times), instead of only after you hover something else.
+- Tile history: setting a block to the same thing it already had is no longer logged as "configured".
 
 ## 0.7.0
 - Android: the mod now runs the client by itself on phones, no game swap needed. Tools that used the mouse use the last spot you tapped on the map, so tap the map first and then the tool (inspector, tile history, markers, go to).

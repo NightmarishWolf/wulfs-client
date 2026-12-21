@@ -20,6 +20,10 @@ public class TileHistory extends WcModule{
     public static final int perTile = 8;
     public static final IntMap<Seq<Entry>> log = new IntMap<>();
     static final IntMap<Block> breaking = new IntMap<>();
+    /** each building's last known config, so re-sending the same value isn't logged as a change */
+    static final IntMap<Object> configs = new IntMap<>();
+    /** bumped on every new entry, so the hover card redraws while you look at it */
+    static int changes;
     public static boolean hover;
 
     public TileHistory(){ super("history"); }
@@ -27,7 +31,7 @@ public class TileHistory extends WcModule{
     @Override
     public void load(){
         hover = Core.settings.getBool("wc-history-hover", false);
-        Events.on(WorldLoadEvent.class, e -> { log.clear(); breaking.clear(); });
+        Events.on(WorldLoadEvent.class, e -> { log.clear(); breaking.clear(); configs.clear(); });
 
         Events.on(BlockBuildBeginEvent.class, e -> {
             if(e.breaking && e.tile != null) breaking.put(e.tile.pos(), e.tile.build instanceof mindustry.world.blocks.ConstructBlock.ConstructBuild cb ? cb.current : e.tile.block());
@@ -36,13 +40,23 @@ public class TileHistory extends WcModule{
             if(!enabled() || e.tile == null) return;
             Tile t = e.tile.build != null ? e.tile.build.tile : e.tile;
             Block block = e.breaking ? (breaking.containsKey(e.tile.pos()) ? breaking.remove(e.tile.pos()) : e.tile.block()) : t.block();
+            if(e.breaking) configs.remove(t.pos());
+            else if(t.build != null) configs.put(t.pos(), t.build.config());
             add(t, e.breaking ? "broke" : "built", block, who(e.unit), e.team);
         });
         Events.on(BuildRotateEvent.class, e -> {
             if(enabled() && e.build != null) add(e.build.tile, "rotated", e.build.block, who(e.unit), e.build.team);
         });
         Events.on(ConfigEvent.class, e -> {
-            if(enabled() && e.tile != null && e.player != null) add(e.tile.tile, "configured", e.tile.block, e.player.coloredName(), e.tile.team);
+            if(!enabled() || e.tile == null || e.player == null) return;
+            int pos = e.tile.tile.pos();
+            boolean known = configs.containsKey(pos);
+            Object before = configs.get(pos);
+            //the game has already applied it here, so read what the block actually holds now
+            Object after = e.tile.config();
+            configs.put(pos, after);
+            if(known && java.util.Objects.deepEquals(before, after)) return;
+            add(e.tile.tile, "configured", e.tile.block, e.player.coloredName(), e.tile.team);
         });
         Events.on(BlockDestroyEvent.class, e -> {
             if(enabled() && e.tile != null && e.tile.build != null) add(e.tile.build.tile, "destroyed", e.tile.block(), "", e.tile.team());
@@ -69,10 +83,16 @@ public class TileHistory extends WcModule{
                 t.setPosition(x, y - h);
             });
             t.table(panelSolid, p -> {
+                int[] seen = {-1};
+                long[] second = {-1};
                 p.update(() -> {
                     Tile tile = hovered();
-                    if(tile == p.userObject) return;
+                    long now = Time.millis() / 1000;
+                    //redraw when you hover another tile, when something new is logged, and once a second for the "ago" times
+                    if(tile == p.userObject && seen[0] == changes && second[0] == now) return;
                     p.userObject = tile;
+                    seen[0] = changes;
+                    second[0] = now;
                     p.clearChildren();
                     if(tile == null) return;
                     p.defaults().left();
@@ -102,6 +122,7 @@ public class TileHistory extends WcModule{
         Seq<Entry> list = log.get(tile.pos(), () -> new Seq<>(perTile));
         if(list.size >= perTile) list.remove(0);
         list.add(new Entry(action, block, who, team, Time.millis()));
+        changes++;
     }
 
     public static @Nullable Seq<Entry> at(int x, int y){
